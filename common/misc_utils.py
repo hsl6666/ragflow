@@ -232,6 +232,14 @@ def pip_install_torch():
     device = os.getenv("DEVICE", "cpu")
     if device=="cpu":
         return
+    try:
+        import torch  # noqa: F401
+        return
+    except Exception:
+        pass
+    if os.getenv("RAGFLOW_AUTO_INSTALL_TORCH", "0") != "1":
+        logging.info("torch is not installed; skipping automatic install. Set RAGFLOW_AUTO_INSTALL_TORCH=1 to enable it.")
+        return
     logging.info("Installing pytorch")
     pkg_names = ["torch>=2.5.0,<3.0.0"]
     subprocess.check_call([sys.executable, "-m", "pip", "install", *pkg_names])
