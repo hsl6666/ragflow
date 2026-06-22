@@ -71,6 +71,7 @@ export enum DataflowOperator {
   Parser = 'Parser',
   Tokenizer = 'Tokenizer',
   TokenChunker = 'TokenChunker',
+  SectionChunker = 'SectionChunker',
   TitleChunker = 'TitleChunker',
   Extractor = 'Extractor',
 }
@@ -119,6 +120,7 @@ export enum Operator {
   Parser = 'Parser',
   Tokenizer = 'Tokenizer',
   TokenChunker = 'TokenChunker',
+  SectionChunker = 'SectionChunker',
   TitleChunker = 'TitleChunker',
   Extractor = 'Extractor',
   Loop = 'Loop',

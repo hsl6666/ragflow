@@ -27,6 +27,7 @@ import PubMedForm from '../form/pubmed-form';
 import RetrievalForm from '../form/retrieval-form/next';
 import RewriteQuestionForm from '../form/rewrite-question-form';
 import SearXNGForm from '../form/searxng-form';
+import SectionChunkerForm from '../form/section-chunker-form';
 import StringTransformForm from '../form/string-transform-form';
 import SwitchForm from '../form/switch-form';
 import TavilyExtractForm from '../form/tavily-extract-form';
@@ -160,6 +161,9 @@ export const FormConfigMap = {
   },
   [Operator.TokenChunker]: {
     component: TokenChunkerForm,
+  },
+  [Operator.SectionChunker]: {
+    component: SectionChunkerForm,
   },
   [Operator.TitleChunker]: {
     component: TitleChunkerForm,

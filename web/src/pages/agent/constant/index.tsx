@@ -690,6 +690,7 @@ export const RestrictedUpstreamMap = {
   [Operator.VariableAggregator]: [Operator.Begin],
   [Operator.Parser]: [Operator.Begin], // pipeline
   [Operator.TokenChunker]: [Operator.Begin],
+  [Operator.SectionChunker]: [Operator.Begin],
   [Operator.TitleChunker]: [Operator.Begin],
   [Operator.Tokenizer]: [Operator.Begin],
   [Operator.Extractor]: [Operator.Begin],
@@ -739,6 +740,7 @@ export const NodeMap = {
   [Operator.Parser]: 'parserNode',
   [Operator.Tokenizer]: 'tokenizerNode',
   [Operator.TokenChunker]: 'chunkerNode',
+  [Operator.SectionChunker]: 'chunkerNode',
   [Operator.TitleChunker]: 'chunkerNode',
   [Operator.Extractor]: 'contextNode',
   [Operator.DataOperations]: 'dataOperationsNode',
@@ -783,6 +785,7 @@ export const NoDebugOperatorsList = [
   Operator.Parser,
   Operator.Tokenizer,
   Operator.TokenChunker,
+  Operator.SectionChunker,
   Operator.TitleChunker,
   Operator.Extractor,
   Operator.Tool,
@@ -794,6 +797,7 @@ export const NoCopyOperatorsList = [
   Operator.Parser,
   Operator.Tokenizer,
   Operator.TokenChunker,
+  Operator.SectionChunker,
   Operator.TitleChunker,
   Operator.Extractor,
 ];

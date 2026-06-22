@@ -38,6 +38,7 @@ import {
   initialRetrievalValues,
   initialRewriteQuestionValues,
   initialSearXNGValues,
+  initialSectionChunkerValues,
   initialStringTransformValues,
   initialSwitchValues,
   initialTavilyExtractValues,
@@ -171,6 +172,7 @@ export const useInitializeOperatorParams = () => {
       [Operator.Parser]: initialParserValues,
       [Operator.Tokenizer]: initialTokenizerValues,
       [Operator.TokenChunker]: initialTokenChunkerValues,
+      [Operator.SectionChunker]: initialSectionChunkerValues,
       [Operator.TitleChunker]: initialTitleChunkerValues,
       [Operator.Extractor]: {
         ...initialExtractorValues,

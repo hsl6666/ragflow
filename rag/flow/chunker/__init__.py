@@ -13,6 +13,7 @@
 #  See the License for the specific language governing permissions and
 #  limitations under the License.
 
+from rag.flow.chunker.section_chunker import SectionChunker, SectionChunkerParam
 from rag.flow.chunker.token_chunker import TokenChunker, TokenChunkerParam
 
-__all__ = ["TokenChunker", "TokenChunkerParam"]
+__all__ = ["SectionChunker", "SectionChunkerParam", "TokenChunker", "TokenChunkerParam"]

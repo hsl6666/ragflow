@@ -178,6 +178,7 @@ export function PipelineAccordionOperators({
     return [
       ...restrictSingleOperatorOnCanvas([
         Operator.TokenChunker,
+        Operator.SectionChunker,
         Operator.TitleChunker,
       ]),
     ];

@@ -1920,6 +1920,12 @@ Example: Virtual Hosted Style`,
       rootAsHeading: 'Set first chunk as global context',
       rootAsHeadingTip:
         'Treats the first split as a global heading to maintain consistent context across the document hierarchy. Ideal for resumes where the first section identifies the subject.',
+      parentSectionLevel: 'Parent section level',
+      parentSectionLevelTip:
+        'Heading depth used as the parent chunk level. The backend supports levels 1 through 4.',
+      minFragmentCharacters: 'Minimum fragment characters',
+      minFragmentCharactersTip:
+        'Shorter fragments are merged with neighboring fragments before chunks are emitted.',
       hierarchyTip: `Construct a heading tree and produce self-contained chunks, each carrying its full ancestral path (e.g. Part 1 › Chapter 3 › Section 2 + body text).\n
 Best for: Highly structured texts — such as legal statutes, regulations, contracts, and technical specs — where each chunk must be identifiable by its position in the hierarchy.`,
       groupTip: `Split the document flat at a chosen heading level, merging adjacent small sections to ensure semantic flow. Chunks exclude ancestral path.\n
@@ -2685,6 +2691,9 @@ This process aggregates variables from multiple branches into a single variable 
       tokenChunker: 'Token Chunker',
       tokenChunkerDescription:
         'Split text into chunks by token length with optional delimiters and overlap.',
+      sectionChunker: 'Section Chunker',
+      sectionChunkerDescription:
+        'Split parsed documents by section hierarchy and preserve parent chunks for retrieval display.',
       titleChunkerDescription:
         'Split documents into sections by title hierarchy. Define heading levels with regex rules, then choose Hierarchy or Group mode to control how chunks are structured.',
       titleChunker: 'Title Chunker',

@@ -272,6 +272,14 @@ export const initialTokenChunkerValues = {
   image_table_context_window: 0,
 };
 
+export const initialSectionChunkerValues = {
+  outputs: {
+    chunks: { type: 'Array<Object>', value: [] },
+  },
+  parent_level: 3,
+  min_fragment_chars: 16,
+};
+
 export enum Hierarchy {
   H1 = '1',
   H2 = '2',
@@ -410,6 +418,7 @@ export const FileTypeSuffixMap = {
 export const SingleOperators = [
   Operator.Tokenizer,
   Operator.TokenChunker,
+  Operator.SectionChunker,
   Operator.TitleChunker,
   Operator.Parser,
 ];

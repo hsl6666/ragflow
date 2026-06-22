@@ -117,35 +117,37 @@ def _build_json_chunks(json_result, delimiter_pattern):
         # formats downstream.
         preview_positions = extract_pdf_positions(item)
         img_id = item.get("img_id")
+        mom = item.get("mom") or item.get("mom_with_weight")
+        parent_fields = {"mom": mom} if isinstance(mom, str) and mom else {}
 
         if ck_type == "text":
             text_segments = _split_text_by_pattern(text, delimiter_pattern) if delimiter_pattern else [text]
             for segment in text_segments:
                 if not segment or not segment.strip():
                     continue
-                chunks.append(
-                    {
-                        "text": segment,
-                        "doc_type_kwd": "text",
-                        "ck_type": "text",
-                        PDF_POSITIONS_KEY: deepcopy(preview_positions),
-                        "tk_nums": num_tokens_from_string(segment),
-                    }
-                )
+                chunk = {
+                    "text": segment,
+                    "doc_type_kwd": "text",
+                    "ck_type": "text",
+                    PDF_POSITIONS_KEY: deepcopy(preview_positions),
+                    "tk_nums": num_tokens_from_string(segment),
+                }
+                chunk.update(parent_fields)
+                chunks.append(chunk)
             continue
 
-        chunks.append(
-            {
-                "text": text or "",
-                "doc_type_kwd": ck_type,
-                "ck_type": ck_type,
-                "img_id": img_id,
-                PDF_POSITIONS_KEY: deepcopy(preview_positions),
-                "tk_nums": num_tokens_from_string(text or ""),
-                "context_above": "",
-                "context_below": "",
-            }
-        )
+        chunk = {
+            "text": text or "",
+            "doc_type_kwd": ck_type,
+            "ck_type": ck_type,
+            "img_id": img_id,
+            PDF_POSITIONS_KEY: deepcopy(preview_positions),
+            "tk_nums": num_tokens_from_string(text or ""),
+            "context_above": "",
+            "context_below": "",
+        }
+        chunk.update(parent_fields)
+        chunks.append(chunk)
 
     return chunks
 
@@ -222,7 +224,9 @@ def _merge_text_chunks_by_token_size(chunks, chunk_token_size, overlapped_percen
             continue
 
         current = deepcopy(chunk)
-        should_start_new = prev_text_idx < 0 or merged[prev_text_idx]["tk_nums"] > threshold
+        previous_mom = merged[prev_text_idx].get("mom") if prev_text_idx >= 0 else None
+        current_mom = current.get("mom")
+        should_start_new = prev_text_idx < 0 or merged[prev_text_idx]["tk_nums"] > threshold or previous_mom != current_mom
         if should_start_new:
             if prev_text_idx >= 0 and overlapped_percent > 0 and merged[prev_text_idx]["text"]:
                 overlapped = merged[prev_text_idx]["text"]
@@ -281,7 +285,7 @@ def _split_chunk_docs_by_children(chunks, pattern):
 
         split_texts = _split_text_by_pattern(chunk.get("text", ""), pattern)
 
-        mom = chunk.get("text", "")
+        mom = chunk.get("mom") or chunk.get("text", "")
         for text in split_texts:
             if not text.strip():
                 continue
@@ -338,8 +342,8 @@ class TokenChunker(ProcessBase):
             self.callback(1, "Done.")
             return
 
-        # json
-        json_result = from_upstream.json_result or []
+        # json/chunks
+        json_result = (from_upstream.chunks if from_upstream.output_format == "chunks" else from_upstream.json_result) or []
         if self._param.delimiter_mode == "one":
             sections = []
             for item in json_result:

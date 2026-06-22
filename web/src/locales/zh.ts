@@ -1609,6 +1609,11 @@ NER：使用 spaCy NER 和基于规则的关键词提取来抽取实体和关系
       rootAsHeading: '将首个切片设为 H0 标题',
       rootAsHeadingTip:
         '将首个切片设为全局标题，以确保整个文档层级结构中拥有一致的上下文信息。该功能尤其适用于首段包含关键信息的简历。',
+      parentSectionLevel: '父级章节层级',
+      parentSectionLevelTip: '作为父级块的标题层级。后端支持 1 到 4 级。',
+      minFragmentCharacters: '最小片段字符数',
+      minFragmentCharactersTip:
+        '短于该长度的片段会在输出 chunk 前与相邻片段合并。',
       hierarchyTip: `构建标题树并生成独立的块，每个块携带其完整的祖先标题路径（例如 第1部分 › 第3章 › 第2节 + 正文）。\n
 适用场景：具有独立的、结构性重要章节的文档——如法律条款、法规、合同和技术规范——其中每个块即使没有上下文也能通过其结构位置来识别。`,
       groupTip: `在选定的标题级别将文档扁平分割，并自动合并相邻的小节以保持内容连续性。不注入父标题路径。\n
@@ -2326,6 +2331,9 @@ NER：使用 spaCy NER 和基于规则的关键词提取来抽取实体和关系
       tokenChunker: '按 Token 分块',
       tokenChunkerDescription:
         '根据分词器长度将文本拆分成块，并带有可选的分隔符和重叠。',
+      sectionChunker: '按章节分块',
+      sectionChunkerDescription:
+        '按章节层级切分解析后的文档，并保留父级块用于检索展示。',
       titleChunkerDescription:
         '按标题层级拆分文档。通过正则表达式定义各级标题，再选择层级或分组模式控制切片方式。',
       titleChunker: '按标题分块',
