@@ -3,6 +3,10 @@
 # Exit immediately if a command exits with a non-zero status
 set -e
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+cd "$PROJECT_ROOT"
+
 usage() {
     local exit_code=${1:-1}
     echo "Usage: $0 [ragflow|task_executor|admin|data_sync]..."
@@ -13,6 +17,9 @@ usage() {
     echo "  task_executor   Start rag/svr/task_executor.py workers"
     echo "  admin           Start Admin server based on API_PROXY_SCHEME"
     echo "  data_sync       Start rag/svr/sync_data_source.py"
+    echo
+    echo "Environment variables:"
+    echo "  ALLOW_RUNTIME_MODEL_DOWNLOAD=1  Allow snapshot_download to access the network"
     echo
     echo "Examples:"
     echo "  $0"
@@ -25,9 +32,7 @@ usage() {
 
 # Function to load environment variables from .env file
 load_env_file() {
-    # Get the directory of the current script
-    local script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-    local env_file="$script_dir/.env"
+    local env_file="$SCRIPT_DIR/.env"
 
     # Check if .env file exists
     if [ -f "$env_file" ]; then
@@ -48,6 +53,36 @@ load_env_file
 export http_proxy=""; export https_proxy=""; export no_proxy=""; export HTTP_PROXY=""; export HTTPS_PROXY=""; export NO_PROXY=""
 export PYTHONPATH=$(pwd)
 
+# Reuse resources downloaded by download_deps.py. The download script keeps
+# Hugging Face snapshots under huggingface.co/, while DeepDoc loads them from
+# rag/res/deepdoc at runtime (the Docker image performs the same copy step).
+prepare_model_resources() {
+    local target_dir="rag/res/deepdoc"
+    local source_dir
+
+    mkdir -p "$target_dir"
+    for source_dir in \
+        "huggingface.co/InfiniFlow/text_concat_xgb_v1.0" \
+        "huggingface.co/InfiniFlow/deepdoc"; do
+        if [[ -d "$source_dir" ]]; then
+            echo "Copying downloaded model resources from $source_dir to $target_dir"
+            cp -Rn "$source_dir"/. "$target_dir"/
+        fi
+    done
+}
+
+prepare_model_resources
+
+# Local service startup must not block on an implicit Hugging Face download.
+# Download resources explicitly with download_deps.py, or opt in when needed.
+if [[ "${ALLOW_RUNTIME_MODEL_DOWNLOAD:-0}" == "1" ]]; then
+    unset HF_HUB_OFFLINE
+    echo "Runtime model downloads are enabled."
+else
+    export HF_HUB_OFFLINE=1
+    echo "Runtime model downloads are disabled (HF_HUB_OFFLINE=1)."
+fi
+
 JEMALLOC_PATH=""
 if [[ "$(uname -s)" == "Linux" ]]; then
     export LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu/
@@ -59,7 +94,13 @@ if [[ "$(uname -s)" == "Linux" ]]; then
     fi
 fi
 
-PY=python3
+if [[ -n "${PYTHON:-}" ]]; then
+    PY="$PYTHON"
+elif [[ -x "$PROJECT_ROOT/.venv/bin/python" ]]; then
+    PY="$PROJECT_ROOT/.venv/bin/python"
+else
+    PY=python3
+fi
 
 # Set default number of workers if WS is not set or less than 1
 if [[ -z "$WS" || $WS -lt 1 ]]; then
@@ -75,8 +116,33 @@ STOP=false
 # Array to keep track of child PIDs
 PIDS=()
 
-# Set the path to the NLTK data directory
-export NLTK_DATA="./nltk_data"
+# Use a stable absolute path even when this script is launched outside the
+# repository root.
+export NLTK_DATA="$PROJECT_ROOT/nltk_data"
+
+ensure_nltk_data() {
+    if "$PY" - <<'PY'
+import nltk
+
+required = (
+    "tokenizers/punkt",
+    "tokenizers/punkt_tab",
+    "corpora/wordnet",
+)
+for resource in required:
+    nltk.data.find(resource)
+PY
+    then
+        return
+    fi
+
+    echo "Required NLTK data is missing from $NLTK_DATA." >&2
+    echo "Install it with:" >&2
+    echo "  $PY -m nltk.downloader -d \"$NLTK_DATA\" punkt punkt_tab wordnet" >&2
+    exit 1
+}
+
+ensure_nltk_data
 
 # Function to handle termination signals
 cleanup() {
@@ -289,6 +355,8 @@ for arg in "$@"; do
       ;;
   esac
 done
+
+echo "Selected services: ragflow=$START_RAGFLOW task_executor=$START_TASK_EXECUTOR admin=$START_ADMIN data_sync=$START_DATA_SYNC"
 
 if [[ "$START_RAGFLOW" -eq 1 ]]; then
   ensure_db_init

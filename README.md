@@ -368,6 +368,43 @@ docker build --platform linux/amd64 \
    export PYTHONPATH=$(pwd)
    bash docker/launch_backend_service.sh
    ```
+
+   `docker/launch_backend_service.sh` is the recommended local backend launcher. When no service argument is provided, it starts both `ragflow_server` and `task_executor` by default.
+
+   The launcher is designed to avoid hidden runtime downloads during startup:
+
+   - It loads `docker/.env` when present.
+   - It switches to the project root automatically, so it can be run from any working directory.
+   - It prefers `PYTHON`, then `.venv/bin/python`, then `python3`.
+   - It exports `NLTK_DATA` to the project-local `nltk_data/` directory and checks that `punkt`, `punkt_tab`, and `wordnet` exist before starting services.
+   - It copies predownloaded HuggingFace snapshots from `huggingface.co/InfiniFlow/...` into `rag/res/deepdoc` when those local snapshot directories exist.
+   - It sets `HF_HUB_OFFLINE=1` by default, so DeepDoc startup does not hang on `snapshot_download`.
+
+   Common local usage:
+
+   ```bash
+   # Start the default backend services: ragflow_server + task_executor.
+   bash docker/launch_backend_service.sh
+
+   # Show supported service arguments and environment switches.
+   bash docker/launch_backend_service.sh --help
+
+   # Allow runtime HuggingFace downloads only when you explicitly need them.
+   ALLOW_RUNTIME_MODEL_DOWNLOAD=1 bash docker/launch_backend_service.sh
+   ```
+
+   If NLTK resources are missing, install them into the project-local directory:
+
+   ```bash
+   .venv/bin/python -m nltk.downloader -d "$(pwd)/nltk_data" punkt punkt_tab wordnet
+   ```
+
+   If DeepDoc model files are missing, predownload dependencies first and rerun the launcher:
+
+   ```bash
+   uv run python3 download_deps.py
+   bash docker/launch_backend_service.sh
+   ```
 7. Install frontend dependencies:
 
    ```bash

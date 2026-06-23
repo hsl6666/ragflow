@@ -370,6 +370,43 @@ docker build --platform linux/amd64 \
    bash docker/launch_backend_service.sh
    ```
 
+   `docker/launch_backend_service.sh` 是本地推荐使用的后端启动脚本。不传服务参数时，默认同时启动 `ragflow_server` 和 `task_executor`。
+
+   该脚本已经针对本地启动做了确定性处理，避免启动阶段隐式下载资源导致卡住：
+
+   - 如果存在 `docker/.env`，会自动加载。
+   - 会自动切换到项目根目录，因此可以从任意目录执行脚本。
+   - Python 解释器优先使用 `PYTHON` 环境变量，其次使用 `.venv/bin/python`，最后回退到 `python3`。
+   - 会把 `NLTK_DATA` 指向项目内的 `nltk_data/`，并在启动前检查 `punkt`、`punkt_tab`、`wordnet` 是否存在。
+   - 如果本地存在 `huggingface.co/InfiniFlow/...` 快照目录，会自动把相关 DeepDoc 资源复制到 `rag/res/deepdoc`。
+   - 默认设置 `HF_HUB_OFFLINE=1`，避免 DeepDoc 启动时卡在 `snapshot_download`。
+
+   常用启动方式：
+
+   ```bash
+   # 默认启动 ragflow_server + task_executor。
+   bash docker/launch_backend_service.sh
+
+   # 查看支持的服务参数和环境变量开关。
+   bash docker/launch_backend_service.sh --help
+
+   # 只有明确需要运行时访问 HuggingFace 下载资源时，才打开该开关。
+   ALLOW_RUNTIME_MODEL_DOWNLOAD=1 bash docker/launch_backend_service.sh
+   ```
+
+   如果缺少 NLTK 资源，安装到项目内的 `nltk_data/`：
+
+   ```bash
+   .venv/bin/python -m nltk.downloader -d "$(pwd)/nltk_data" punkt punkt_tab wordnet
+   ```
+
+   如果缺少 DeepDoc 模型文件，先预下载依赖，再重新启动：
+
+   ```bash
+   uv run python3 download_deps.py
+   bash docker/launch_backend_service.sh
+   ```
+
 7. 安装前端依赖：
 
    ```bash

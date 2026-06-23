@@ -8,7 +8,7 @@ mysql:
   name: 'rag_flow'
   user: 'root'
   password: 'infini_rag_flow'
-  host: 'localhost'
+  host: '127.0.0.1'
   port: 3306
   max_connections: 900
   stale_timeout: 300
